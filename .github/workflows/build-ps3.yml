@@ -1,0 +1,26 @@
+name: Build Yabause PS3
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compilar con ps3dev (PSL1GHT)
+        run: |
+          docker run --rm -v "$PWD":/src -w /src/yabause/src/libretro \
+            ps3dev/ps3dev:latest \
+            sh -c "make platform=psl1ght -j4"
+
+      - name: Subir resultado
+        uses: actions/upload-artifact@v4
+        with:
+          name: yabause-ps3
+          path: |
+            yabause/src/libretro/*.a
+            yabause/src/libretro/*.SELF
+            yabause/src/libretro/*.self
+          if-no-files-found: warn
