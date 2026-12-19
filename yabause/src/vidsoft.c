@@ -500,6 +500,9 @@ int WindowLogic(int wctl, int w0, int w1)
 
 static INLINE int TestBothWindow(int wctl, clipping_struct *clip, int x, int y)
 {
+	    if ((wctl & 0x2a) == 0)
+       return ((wctl & 0x80) == 0x80) ? 0 : 1;
+	
     int w0 = TestWindow(wctl, 0x2, 0x1, &clip[0], x, y);
     int w1 = TestWindow(wctl, 0x8, 0x4, &clip[1], x, y);
     int spr = TestSpriteWindow(wctl, x,y);
