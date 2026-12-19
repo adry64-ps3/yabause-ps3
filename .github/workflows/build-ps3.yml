@@ -11,9 +11,9 @@ jobs:
 
       - name: Compilar con ps3dev (PSL1GHT)
         run: |
-          docker run --rm -v "$PWD":/src -w /src/yabause/src/libretro \
-            ps3dev/ps3dev:latest \
-            sh -c "make platform=psl1ght -j4"
+          docker run --rm -v "$PWD":/build -w /build/yabause/src/libretro \
+            ghcr.io/altps3/ps3dev:latest \
+            make platform=psl1ght -j4
 
       - name: Subir resultado
         uses: actions/upload-artifact@v4
