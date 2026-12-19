@@ -39,6 +39,9 @@ yabauseinit_struct yinit;
 
 static char slash = PATH_DEFAULT_SLASH_C();
 
+#ifndef PATH_MAX
+#define PATH_MAX 4096
+#endif
 static char g_roms_dir[PATH_MAX];
 static char g_save_dir[PATH_MAX_LENGTH];
 static char g_system_dir[PATH_MAX_LENGTH];
