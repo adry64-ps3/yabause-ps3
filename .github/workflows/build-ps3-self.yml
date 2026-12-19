@@ -20,6 +20,21 @@ jobs:
           git clone --depth=1 https://github.com/libretro/RetroArch.git ra
           cp yabause/src/libretro/yabause_libretro_psl1ght.a ra/libretro_psl1ght.a
 
+      - name: Añadir la función sched_yield que falta
+        run: |
+          cat > shim.c <<'EOF'
+          #include <sys/thread.h>
+          int sched_yield(void)
+          {
+             sysThreadYield();
+             return 0;
+          }
+          EOF
+          docker run --rm -v "$PWD":/build -w /build \
+            -e PS3DEV=/usr/local/ps3dev \
+            ghcr.io/altps3/ps3dev:latest \
+            sh -c "/usr/local/ps3dev/ppu/bin/ppu-gcc -c -O2 -mcpu=cell -I/usr/local/ps3dev/ppu/include shim.c -o shim.o && /usr/local/ps3dev/ppu/bin/ppu-ar rs ra/libretro_psl1ght.a shim.o"
+
       - name: Compilar RetroArch con el core dentro
         run: |
           docker run --rm -v "$PWD/ra":/build -w /build \
