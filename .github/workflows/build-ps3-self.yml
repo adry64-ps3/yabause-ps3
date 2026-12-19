@@ -1,0 +1,42 @@
+name: Build Yabause SELF (experimental)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compilar el core (.a)
+        run: |
+          docker run --rm -v "$PWD":/build -w /build/yabause/src/libretro \
+            ghcr.io/altps3/ps3dev:latest \
+            make platform=psl1ght -j4
+
+      - name: Descargar RetroArch y copiar el core
+        run: |
+          git clone --depth=1 https://github.com/libretro/RetroArch.git ra
+          cp yabause/src/libretro/yabause_libretro_psl1ght.a ra/libretro_psl1ght.a
+
+      - name: Compilar RetroArch con el core dentro
+        run: |
+          docker run --rm -v "$PWD/ra":/build -w /build \
+            -e PS3DEV=/usr/local/ps3dev \
+            -e PSL1GHT=/usr/local/ps3dev \
+            -e PORTLIBS=/usr/local/ps3dev/portlibs/ppu \
+            ghcr.io/altps3/ps3dev:latest \
+            make -f Makefile.psl1ght -j2
+
+      - name: Subir resultado
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: yabause-self
+          path: |
+            ra/*.self
+            ra/*.SELF
+            ra/*.elf
+            yabause/src/libretro/*.a
+          if-no-files-found: warn
