@@ -2989,6 +2989,16 @@ FASTCALL void SH2DebugInterpreterExec(SH2_struct *context, u32 cycles)
 
 //////////////////////////////////////////////////////////////////////////////
 
+static INLINE u32 SH2FastFetch(SH2_struct *context, u32 pc)
+{
+   u32 region = (pc >> 20) & 0xFF;
+   if (region - 0x60u < 0x10u)
+      return T2ReadWord(HighWram, pc & 0xFFFFF);
+   if (region == 0x00)
+      return T2ReadWord(BiosRom, pc & 0x7FFFF);
+   return ((fetchfunc *)context->fetchlist)[region](context, pc);
+}
+
 FASTCALL void SH2InterpreterExec(SH2_struct *context, u32 cycles)
 {
    SH2HandleInterrupts(context);
@@ -2999,6 +3009,15 @@ FASTCALL void SH2InterpreterExec(SH2_struct *context, u32 cycles)
          SH2idleParse(context, cycles);
       else
          SH2idleCheck(context, cycles);
+   }
+	
+   if (context->model != SHMT_SH1)
+   {
+      while (context->cycles < cycles && !yabsys.sh2_cache_enabled)
+      {
+         context->instruction = SH2FastFetch(context, context->regs.PC);
+         ((opcodefunc *)context->opcodes)[context->instruction](context);
+      }
    }
 
    while(context->cycles < cycles)
