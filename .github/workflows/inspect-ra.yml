@@ -1,0 +1,39 @@
+name: Inspeccionar RetroArch
+
+on:
+  workflow_dispatch:
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar RetroArch
+        run: |
+          git clone --depth=1 https://github.com/libretro/RetroArch.git ra
+          git -C ra log -1 --oneline
+
+      - name: Buscar la logica de deteccion de core
+        run: |
+          cd ra
+          {
+            echo "=== NO_CORES_AVAILABLE ==="
+            grep -rn "NO_CORES_AVAILABLE" menu/ | head -20
+            echo
+            echo "=== detect_core en menu_cbs_ok ==="
+            grep -n "file_load_with_detect_core\|core_info_current_supports\|HAVE_DYNAMIC" menu/cbs/menu_cbs_ok.c | head -60
+            echo
+            echo "=== core_info: static / builtin ==="
+            grep -n "builtin\|HAVE_DYNAMIC\|core_info_get_current_core\|core_info_init_current_core" core_info.c | head -60
+            echo
+            echo "=== rutas PS3 ==="
+            grep -rn "SSNE\|USRDIR" defines/ps3_defines.h frontend/drivers/platform_ps3.c config.def.h | head -40
+          } > ../resultado.txt 2>&1
+          cat ../resultado.txt
+
+      - name: Subir resultado
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultado-inspeccion
+          path: resultado.txt
+          if-no-files-found: warn
