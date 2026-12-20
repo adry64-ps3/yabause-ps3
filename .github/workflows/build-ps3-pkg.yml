@@ -22,7 +22,7 @@ jobs:
           git -C ra log -1 --oneline
           cp yabause/src/libretro/yabause_libretro_psl1ght.a ra/libretro_psl1ght.a
 
-      - name: Añadir la función sched_yield que falta
+      - name: Añadir sched_yield y rthreads que faltan
         run: |
           cat > shim.c <<'EOF'
           #include <sys/thread.h>
@@ -35,7 +35,7 @@ jobs:
           docker run --rm -v "$PWD":/build -w /build \
             -e PS3DEV=/usr/local/ps3dev \
             ghcr.io/altps3/ps3dev:latest \
-            sh -c "/usr/local/ps3dev/ppu/bin/ppu-gcc -c -O2 -mcpu=cell -I/usr/local/ps3dev/ppu/include shim.c -o shim.o && /usr/local/ps3dev/ppu/bin/ppu-ar rs ra/libretro_psl1ght.a shim.o"
+            sh -c "/usr/local/ps3dev/ppu/bin/ppu-gcc -c -O2 -mcpu=cell -I/usr/local/ps3dev/ppu/include shim.c -o shim.o && /usr/local/ps3dev/ppu/bin/ppu-gcc -c -O2 -mcpu=cell -std=gnu99 -D__CELLOS_LV2__ -D__PSL1GHT__ -DHAVE_THREADS -Ira/libretro-common/include -I/usr/local/ps3dev/ppu/include ra/libretro-common/rthreads/rthreads.c -o rthreads.o && /usr/local/ps3dev/ppu/bin/ppu-ar rs ra/libretro_psl1ght.a shim.o rthreads.o"
 
       - name: Preparar la ficha .info y las carpetas
         run: |
@@ -58,7 +58,6 @@ jobs:
       - name: Compilar el lanzador (salamander)
         run: |
           sed -i 's|libretro-common/time/rtime\.c|libretro-common/time/rtime.o|' ra/Makefile.psl1ght.salamander
-          grep -n "rtime" ra/Makefile.psl1ght.salamander
           docker run --rm -v "$PWD/ra":/build -w /build \
             -e PS3DEV=/usr/local/ps3dev \
             -e PSL1GHT=/usr/local/ps3dev \
