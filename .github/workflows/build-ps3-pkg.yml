@@ -65,7 +65,7 @@ jobs:
 
       - name: Compilar RetroArch con el core y crear el pkg
         run: |
-          sed -i 's|^MACHDEP := .*|& -mminimal-toc|' ra/Makefile.psl1ght
+          sed -i 's|^MACHDEP := .*|& -mcmodel=medium|' ra/Makefile.psl1ght
           grep -n "^MACHDEP" ra/Makefile.psl1ght
           docker run --rm -v "$PWD/ra":/build -w /build \
             -e PS3DEV=/usr/local/ps3dev \
