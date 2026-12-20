@@ -57,6 +57,8 @@ jobs:
 
       - name: Compilar el lanzador (salamander)
         run: |
+          sed -i 's|libretro-common/time/rtime\.c|libretro-common/time/rtime.o|' ra/Makefile.psl1ght.salamander
+          grep -n "rtime" ra/Makefile.psl1ght.salamander
           docker run --rm -v "$PWD/ra":/build -w /build \
             -e PS3DEV=/usr/local/ps3dev \
             -e PSL1GHT=/usr/local/ps3dev \
